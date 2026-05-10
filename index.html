@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FitBuddy — AI Fitness App</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --p:#2563eb;--pd:#1e40af;--pm:#3b82f6;--pl:#dbeafe;--pxl:#eff6ff;
+  --bg:#f0f6ff;--sur:#ffffff;--sur2:#f4f8ff;
+  --tx:#1e293b;--tx2:#334155;--mu:#64748b;--bo:#e2e8f0;
+  --green:#22c55e;--gl:#dcfce7;--gd:#166534;
+  --amb:#f59e0b;--al:#fef3c7;--ad:#92400e;
+  --rad:14px;--rads:8px;--radl:20px;
+  --shd:0 2px 14px rgba(37,99,235,0.09);
+  --fn:'Nunito',sans-serif;--fur:'Noto Nastaliq Urdu',serif;
+}
+[data-theme="dark"]{
+  --bg:#0f172a;--sur:#1e293b;--sur2:#0f172a;
+  --tx:#f1f5f9;--tx2:#cbd5e1;--mu:#94a3b8;--bo:#334155;
+  --pl:#1e3a8a;--pxl:#172554;--gl:#14532d;--al:#451a03;
+}
+html,body{height:100%;font-family:var(--fn);background:var(--bg);color:var(--tx);transition:background .3s,color .3s;}
+
+/* ===== ONBOARDING ===== */
+#onboarding{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;z-index:999;padding:28px 24px;
+  transition:background .3s;
+}
+.ob-brand{
+  font-size:44px;font-weight:900;color:var(--p);
+  letter-spacing:-1px;margin-bottom:6px;text-align:center;
+}
+.ob-brand span{color:var(--pd);}
+.ob-tagline{font-size:15px;color:var(--mu);margin-bottom:36px;text-align:center;}
+.ob-dots{display:flex;gap:8px;margin-bottom:30px;}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--bo);transition:all .3s;}
+.ob-dot.active{background:var(--p);width:26px;border-radius:4px;}
+.ob-step{width:100%;max-width:400px;display:none;}
+.ob-step.active{display:block;}
+.ob-step-title{font-size:24px;font-weight:900;color:var(--tx);margin-bottom:4px;}
+.ob-step-sub{font-size:14px;color:var(--mu);margin-bottom:22px;}
+.ob-field{
+  width:100%;padding:14px 16px;border-radius:var(--rad);
+  border:1.5px solid var(--bo);font-size:16px;font-family:var(--fn);
+  background:var(--sur);color:var(--tx);margin-bottom:13px;outline:none;transition:border .2s;
+}
+.ob-field:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(37,99,235,0.1);}
+.ob-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ob-goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.ob-goal{
+  padding:18px 10px;border-radius:var(--rad);border:2px solid var(--bo);
+  background:var(--sur);cursor:pointer;text-align:center;
+  font-size:14px;font-weight:700;color:var(--tx);font-family:var(--fn);transition:all .2s;
+}
+.ob-goal .gi{font-size:30px;display:block;margin-bottom:7px;}
+.ob-goal.sel{border-color:var(--p);background:var(--pl);color:var(--pd);}
+.ob-btns{display:flex;gap:10px;margin-top:4px;}
+.btn-p{
+  flex:1;padding:15px;border-radius:var(--rad);background:var(--p);
+  color:#fff;border:none;font-size:16px;font-weight:800;font-family:var(--fn);
+  cursor:pointer;transition:all .2s;
+}
+.btn-p:active{opacity:.9;transform:scale(.99);}
+.btn-s{
+  padding:15px 20px;border-radius:var(--rad);background:var(--sur2);
+  color:var(--tx);border:1.5px solid var(--bo);font-size:16px;font-weight:700;
+  font-family:var(--fn);cursor:pointer;transition:background .2s;
+}
+.btn-s:hover{background:var(--bo);}
+
+/* ===== MAIN APP ===== */
+#app{display:none;max-width:430px;margin:0 auto;min-height:100vh;position:relative;}
+
+/* Header */
+.hdr{
+  background:linear-gradient(135deg,var(--pd) 0%,var(--p) 55%,var(--pm) 100%);
+  padding:20px 20px 36px;position:relative;overflow:hidden;
+}
+.hdr::before{content:'';position:absolute;top:-50px;right:-30px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.07);}
+.hdr::after{content:'';position:absolute;bottom:-45px;left:5px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.05);}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;}
+.hdr-greet{color:rgba(255,255,255,.8);font-size:13px;font-weight:600;}
+.hdr-name{color:#fff;font-size:21px;font-weight:900;}
+.hdr-right{display:flex;gap:8px;align-items:center;}
+.avatar{
+  width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);
+  border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;
+  justify-content:center;color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+}
+.dark-btn{
+  width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);
+  border:none;color:#fff;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;transition:background .2s;
+}
+.dark-btn:hover{background:rgba(255,255,255,.25);}
+.hdr-pills{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1;}
+.pill{
+  background:rgba(255,255,255,.18);border-radius:20px;padding:5px 12px;
+  color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;
+}
+
+/* Content */
+.content{padding:16px;padding-bottom:92px;}
+.section{display:none;}
+.section.active{display:block;}
+
+/* Card */
+.card{
+  background:var(--sur);border-radius:var(--rad);border:.5px solid var(--bo);
+  padding:16px;margin-bottom:14px;box-shadow:var(--shd);
+}
+.ctitle{
+  font-size:15px;font-weight:800;color:var(--tx);
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.ctitle i{color:var(--p);font-size:20px;}
+
+/* Stat grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-box{
+  background:var(--sur);border-radius:var(--rad);border:.5px solid var(--bo);
+  padding:14px;text-align:center;box-shadow:var(--shd);
+}
+.sico{font-size:26px;margin-bottom:5px;}
+.sval{font-size:22px;font-weight:900;color:var(--tx);}
+.slbl{font-size:10px;color:var(--mu);margin-top:2px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+
+/* Progress */
+.plbl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+.plbl span:first-child{color:var(--mu);font-weight:700;}
+.plbl span:last-child{font-weight:800;color:var(--tx);}
+.pbar{background:var(--sur2);border-radius:8px;height:8px;overflow:hidden;margin-bottom:12px;}
+.pfill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--p),var(--pm));transition:width .5s ease;}
+.pfill.g{background:linear-gradient(90deg,#16a34a,#22c55e);}
+.pfill.a{background:linear-gradient(90deg,#d97706,var(--amb));}
+
+/* Water */
+.water-track{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.water-disp{flex:1;text-align:center;}
+.wnum{font-size:40px;font-weight:900;color:var(--p);}
+.wunit{font-size:13px;color:var(--mu);font-weight:700;}
+.wbtn{
+  width:50px;height:50px;border-radius:50%;border:none;
+  font-size:22px;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.wbtn.plus{background:var(--p);color:#fff;}
+.wbtn.minus{background:var(--pl);color:var(--pd);}
+.wbtn:active{transform:scale(.9);}
+.wcups{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+.wcup{font-size:20px;opacity:.25;transition:opacity .2s;}
+.wcup.on{opacity:1;}
+
+/* Workout items */
+.wo-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--bo);cursor:pointer;}
+.wo-item:last-child{border-bottom:none;padding-bottom:0;}
+.chk{
+  width:24px;height:24px;border-radius:50%;border:2px solid var(--bo);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;
+}
+.chk.on{background:var(--p);border-color:var(--p);}
+.chk.on i{color:#fff;font-size:12px;}
+.wo-info{flex:1;}
+.wonm{font-size:14px;font-weight:700;color:var(--tx);}
+.womt{font-size:12px;color:var(--mu);margin-top:1px;}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;}
+.b-bl{background:var(--pl);color:var(--pd);}
+.b-am{background:var(--al);color:var(--ad);}
+.b-gn{background:var(--gl);color:var(--gd);}
+
+/* Week grid */
+.wk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.wk-cell{text-align:center;padding:8px 2px;border-radius:8px;}
+.wk-cell.today{background:var(--pl);}
+.wk-day{font-size:10px;color:var(--mu);font-weight:700;}
+.wk-dot{width:8px;height:8px;border-radius:50%;margin:4px auto 0;}
+.wk-dot.done{background:var(--p);}
+.wk-dot.rest{background:var(--bo);}
+
+/* Meals */
+.meal-item{display:flex;gap:12px;padding:10px 0;border-bottom:.5px solid var(--bo);}
+.meal-item:last-child{border-bottom:none;padding-bottom:0;}
+.mico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.mtime{font-size:11px;color:var(--p);font-weight:800;}
+.mnm{font-size:14px;font-weight:700;color:var(--tx);}
+.mcal{font-size:12px;color:var(--mu);}
+
+/* AI CTA */
+.ai-cta{
+  width:100%;padding:15px;border-radius:var(--rad);
+  background:linear-gradient(135deg,var(--pd),var(--pm));
+  border:none;color:#fff;font-size:15px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:8px;font-family:var(--fn);margin-top:4px;transition:opacity .2s;
+}
+.ai-cta:active{opacity:.9;}
+.ai-cta i{font-size:18px;}
+
+/* Tip box */
+.tipbox{background:var(--pxl);border-radius:12px;padding:12px 14px;border-left:3px solid var(--p);}
+.tiptx{font-size:13px;color:var(--tx2);line-height:1.55;}
+[dir=rtl] .tipbox{border-left:none;border-right:3px solid var(--p);}
+
+/* Chat */
+.chat-wrap{height:calc(100vh - 290px);min-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 8px;}
+.bubble{max-width:82%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;}
+.bubble.u{align-self:flex-end;background:var(--p);color:#fff;border-bottom-right-radius:4px;}
+.bubble.b{align-self:flex-start;background:var(--sur2);color:var(--tx);border:.5px solid var(--bo);border-bottom-left-radius:4px;}
+[dir=rtl] .bubble.u{align-self:flex-start;border-bottom-right-radius:16px;border-bottom-left-radius:4px;}
+[dir=rtl] .bubble.b{align-self:flex-end;border-bottom-left-radius:16px;border-bottom-right-radius:4px;}
+.chat-row{display:flex;gap:8px;margin-top:10px;}
+.chat-inp{
+  flex:1;padding:12px 14px;border-radius:var(--rad);border:1.5px solid var(--bo);
+  font-size:14px;font-family:var(--fn);background:var(--sur);color:var(--tx);outline:none;
+}
+.chat-inp:focus{border-color:var(--p);}
+.chat-snd{
+  width:46px;height:46px;border-radius:12px;background:var(--p);
+  border:none;color:#fff;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:18px;transition:all .2s;
+}
+.chat-snd:active{transform:scale(.94);}
+.typing-ind{display:flex;gap:4px;padding:10px 14px;align-self:flex-start;background:var(--sur2);border:.5px solid var(--bo);border-radius:16px;border-bottom-left-radius:4px;}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--mu);animation:tp 1s infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes tp{0%,80%,100%{transform:scale(1);opacity:.5;}40%{transform:scale(1.35);opacity:1;}}
+.quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.chip{
+  padding:6px 12px;border-radius:20px;border:1.5px solid var(--bo);
+  background:var(--sur);font-size:12px;font-weight:700;color:var(--p);
+  cursor:pointer;font-family:var(--fn);transition:all .2s;
+}
+.chip:hover{background:var(--pl);border-color:var(--p);}
+
+/* Settings */
+.set-row{display:flex;align-items:center;padding:14px 0;border-bottom:.5px solid var(--bo);}
+.set-row:last-child{border-bottom:none;}
+.set-ico{width:38px;height:38px;border-radius:10px;background:var(--pl);display:flex;align-items:center;justify-content:center;margin-right:12px;flex-shrink:0;}
+.set-ico i{color:var(--p);font-size:18px;}
+[dir=rtl] .set-ico{margin-right:0;margin-left:12px;}
+.set-info{flex:1;}
+.set-lbl{font-size:14px;font-weight:700;color:var(--tx);}
+.set-sub{font-size:12px;color:var(--mu);}
+.tog{width:50px;height:26px;border-radius:13px;background:var(--bo);position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+.tog.on{background:var(--p);}
+.tog-th{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .3s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.tog.on .tog-th{left:27px;}
+
+/* Profile card */
+.prof-card{
+  background:linear-gradient(135deg,var(--pd),var(--p));border-radius:var(--rad);
+  padding:20px;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:14px;
+}
+.prof-av{
+  width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.2);
+  border:2px solid rgba(255,255,255,.4);display:flex;align-items:center;
+  justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;
+}
+.prof-nm{font-size:18px;font-weight:900;}
+.prof-mt{font-size:13px;opacity:.85;margin-top:3px;}
+
+/* API key area */
+.api-row{display:flex;gap:8px;margin-top:10px;}
+.api-inp{
+  flex:1;padding:10px 12px;border-radius:10px;border:1.5px solid var(--bo);
+  font-size:13px;font-family:var(--fn);background:var(--sur2);color:var(--tx);outline:none;
+}
+.api-inp:focus{border-color:var(--p);}
+.api-sv{
+  padding:10px 14px;border-radius:10px;background:var(--p);
+  border:none;color:#fff;font-size:13px;font-weight:700;font-family:var(--fn);cursor:pointer;
+}
+
+/* BMI */
+.bmi-row{display:flex;align-items:center;gap:14px;}
+.bmi-n{font-size:44px;font-weight:900;color:var(--p);}
+.bmi-tag{display:inline-block;background:var(--gl);color:var(--gd);font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;margin-top:4px;}
+
+/* Macros row */
+.macro-row{display:flex;border-top:.5px solid var(--bo);padding-top:12px;margin-top:12px;}
+.macro{flex:1;text-align:center;}
+.macro-lbl{font-size:10px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.macro-val{font-size:18px;font-weight:900;color:var(--tx);margin-top:3px;}
+.macro-div{width:.5px;background:var(--bo);}
+
+/* Bottom nav */
+.bnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;background:var(--sur);border-top:.5px solid var(--bo);
+  display:flex;padding:6px 0 10px;z-index:50;
+  box-shadow:0 -4px 20px rgba(37,99,235,.07);
+}
+.nitem{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;font-size:10px;font-weight:700;color:var(--mu);cursor:pointer;padding:4px 0;transition:color .2s;
+}
+.nitem i{font-size:22px;}
+.nitem.on{color:var(--p);}
+
+/* Urdu font helper */
+.ur{font-family:var(--fur);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%);
+  background:var(--pd);color:#fff;padding:10px 22px;border-radius:30px;
+  font-size:13px;font-weight:700;z-index:999;opacity:0;pointer-events:none;
+  transition:opacity .3s;white-space:nowrap;
+}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ======= ONBOARDING ======= -->
+<div id="onboarding">
+  <div class="ob-brand">💪 FitBuddy</div>
+  <div class="ob-tagline" id="ob-tag">Your AI-powered fitness companion</div>
+  <div class="ob-dots">
+    <div class="ob-dot active" id="dot0"></div>
+    <div class="ob-dot" id="dot1"></div>
+    <div class="ob-dot" id="dot2"></div>
+  </div>
+
+  <!-- Step 1: Name -->
+  <div class="ob-step active" id="obs0">
+    <div class="ob-step-title" id="obs0-t">What's your name? 👋</div>
+    <div class="ob-step-sub" id="obs0-s">Let's personalise your experience</div>
+    <input class="ob-field" id="ob-name" type="text" placeholder="Your full name" />
+    <div class="ob-btns">
+      <button class="btn-p" onclick="goStep(1)" id="obs0-next">Next →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Body Info -->
+  <div class="ob-step" id="obs1">
+    <div class="ob-step-title" id="obs1-t">Tell us about yourself 📊</div>
+    <div class="ob-step-sub" id="obs1-s">We'll create your personalised plan</div>
+    <div class="ob-row">
+      <input class="ob-field" id="ob-age" type="number" placeholder="Age (years)" min="10" max="100" />
+      <input class="ob-field" id="ob-weight" type="number" placeholder="Weight (kg)" min="30" max="300" />
+    </div>
+    <input class="ob-field" id="ob-height" type="number" placeholder="Height (cm)" min="100" max="250" />
+    <div class="ob-btns">
+      <button class="btn-s" onclick="goStep(0)" id="obs1-back">← Back</button>
+      <button class="btn-p" onclick="goStep(2)" id="obs1-next">Next →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Goal -->
+  <div class="ob-step" id="obs2">
+    <div class="ob-step-title" id="obs2-t">What's your goal? 🎯</div>
+    <div class="ob-step-sub" id="obs2-s">Select your fitness goal</div>
+    <div class="ob-goals">
+      <button class="ob-goal" onclick="selGoal(this,'lose')" id="g-lose"><span class="gi">🏃</span><span id="g-lose-t">Lose Weight</span></button>
+      <button class="ob-goal" onclick="selGoal(this,'gain')" id="g-gain"><span class="gi">💪</span><span id="g-gain-t">Gain Muscle</span></button>
+      <button class="ob-goal" onclick="selGoal(this,'fit')" id="g-fit"><span class="gi">🧘</span><span id="g-fit-t">Stay Fit</span></button>
+      <button class="ob-goal" onclick="selGoal(this,'stamina')" id="g-stam"><span class="gi">⚡</span><span id="g-stam-t">Improve Stamina</span></button>
+    </div>
+    <div class="ob-btns">
+      <button class="btn-s" onclick="goStep(1)" id="obs2-back">← Back</button>
+      <button class="btn-p" onclick="finishOB()" id="obs2-fin">🚀 Start My Journey</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MAIN APP ======= -->
+<div id="app">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-greet" id="h-greet">Good Morning 👋</div>
+        <div class="hdr-name" id="h-name">Ali Hassan</div>
+      </div>
+      <div class="hdr-right">
+        <button class="dark-btn" onclick="toggleDark()" id="dark-btn"><i class="ti ti-moon" id="dark-ico"></i></button>
+        <div class="avatar" id="h-av">AH</div>
+      </div>
+    </div>
+    <div class="hdr-pills">
+      <div class="pill"><i class="ti ti-flame"></i><span id="h-streak">7 Day Streak</span></div>
+      <div class="pill"><i class="ti ti-trophy"></i><span>240 pts</span></div>
+      <div class="pill"><i class="ti ti-heart"></i><span id="h-bmi">BMI 23.4</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="section active" id="sec-home">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="sico">❤️</div>
+          <div class="sval">72</div>
+          <div class="slbl" id="sl-hr">Heart Rate</div>
+        </div>
+        <div class="stat-box">
+          <div class="sico">🔥</div>
+          <div class="sval">480</div>
+          <div class="slbl" id="sl-cal">Calories</div>
+        </div>
+        <div class="stat-box">
+          <div class="sico">👟</div>
+          <div class="sval">6,240</div>
+          <div class="slbl" id="sl-steps">Steps Today</div>
+        </div>
+        <div class="stat-box">
+          <div class="sico">😴</div>
+          <div class="sval">7.5h</div>
+          <div class="slbl" id="sl-sleep">Sleep</div>
+        </div>
+      </div>
+
+      <!-- Water Tracker -->
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-droplet"></i><span id="cl-water">Water Intake</span></div>
+        <div class="water-track">
+          <button class="wbtn minus" onclick="changeWater(-1)"><i class="ti ti-minus"></i></button>
+          <div class="water-disp">
+            <div class="wnum" id="wcount">4</div>
+            <div class="wunit" id="wunit">/ 8 cups today</div>
+          </div>
+          <button class="wbtn plus" onclick="changeWater(1)"><i class="ti ti-plus"></i></button>
+        </div>
+        <div class="wcups" id="wcups"></div>
+        <div class="pbar" style="margin-top:10px;margin-bottom:0"><div class="pfill a" id="wbar" style="width:50%"></div></div>
+      </div>
+
+      <!-- Daily Goals -->
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-target"></i><span id="cl-goals">Daily Goal Progress</span></div>
+        <div class="plbl"><span id="pl-steps">Steps</span><span>6,240 / 10,000</span></div>
+        <div class="pbar"><div class="pfill" style="width:62%"></div></div>
+        <div class="plbl"><span id="pl-cal">Calories Burned</span><span>480 / 600 kcal</span></div>
+        <div class="pbar"><div class="pfill g" style="width:80%"></div></div>
+        <div class="plbl"><span id="pl-water">Water</span><span id="wptxt">4 / 8 cups</span></div>
+        <div class="pbar" style="margin-bottom:0"><div class="pfill a" id="wpbar" style="width:50%"></div></div>
+      </div>
+
+      <!-- AI Tip -->
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-bulb"></i><span id="cl-tip">AI Tip of the Day</span></div>
+        <div class="tipbox">
+          <div class="tiptx" id="tip-tx">💡 Try a 10-minute walk after lunch. It lowers blood sugar, boosts energy, and burns extra calories — perfect for busy professionals!</div>
+        </div>
+      </div>
+
+      <button class="ai-cta" onclick="navChat('Generate a personalised weekly fitness and diet plan for me based on my profile')"><i class="ti ti-sparkles"></i><span id="cl-gen">Generate My AI Plan</span></button>
+    </div>
+
+    <!-- WORKOUT -->
+    <div class="section" id="sec-workout">
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-calendar"></i><span id="cl-two">Today — Upper Body</span></div>
+        <div id="wo-list"></div>
+      </div>
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-calendar-week"></i><span id="cl-wsched">Weekly Schedule</span></div>
+        <div class="wk-grid" id="wk-grid"></div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:10px;color:var(--mu);font-weight:700;text-align:center;" id="wk-names"></div>
+        <div style="margin-top:8px" id="wk-labels"></div>
+      </div>
+      <button class="ai-cta" onclick="navChat('Give me a custom workout routine for today')"><i class="ti ti-dumbbell"></i><span id="cl-wo-ai">AI: Custom Workout</span></button>
+    </div>
+
+    <!-- DIET -->
+    <div class="section" id="sec-diet">
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-flame"></i><span id="cl-tcal">Today's Calories</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:30px;font-weight:900;color:var(--p)">1,450</span>
+          <span style="font-size:13px;color:var(--mu);font-weight:700">/ 1,800 kcal</span>
+        </div>
+        <div class="pbar"><div class="pfill" style="width:80%"></div></div>
+        <div class="macro-row">
+          <div class="macro"><div class="macro-lbl">Protein</div><div class="macro-val">85g</div></div>
+          <div class="macro-div"></div>
+          <div class="macro"><div class="macro-lbl">Carbs</div><div class="macro-val">160g</div></div>
+          <div class="macro-div"></div>
+          <div class="macro"><div class="macro-lbl">Fat</div><div class="macro-val">45g</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-bowl"></i><span id="cl-meals">Meal Plan — Today</span></div>
+        <div id="meal-list"></div>
+      </div>
+      <button class="ai-cta" onclick="navChat('Suggest a healthy Pakistani dinner recipe that is high protein and under 400 calories')"><i class="ti ti-sparkles"></i><span id="cl-meal-ai">AI: Suggest a Meal</span></button>
+    </div>
+
+    <!-- AI CHAT -->
+    <div class="section" id="sec-chat">
+      <div class="card" style="padding-bottom:10px">
+        <div class="ctitle"><i class="ti ti-robot"></i><span id="cl-aichat">FitBuddy AI Chat</span></div>
+        <div class="quick-chips" id="chips">
+          <div class="chip" onclick="chipSend('Create my weekly meal plan')">🍽️ Meal Plan</div>
+          <div class="chip" onclick="chipSend('Give me a home workout for today')">💪 Workout</div>
+          <div class="chip" onclick="chipSend('How can I lose weight faster?')">🏃 Weight Loss</div>
+          <div class="chip" onclick="chipSend('What should I eat for energy?')">⚡ Energy</div>
+        </div>
+        <div class="chat-wrap" id="chat-wrap">
+          <div class="bubble b">👋 Hi! I'm FitBuddy AI — your personal health coach. Ask me about workouts, diet plans, weight loss tips, or anything fitness-related!</div>
+        </div>
+        <div class="chat-row">
+          <input class="chat-inp" id="chat-inp" placeholder="Ask FitBuddy anything..." onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="chat-snd" onclick="sendChat()"><i class="ti ti-send"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="section" id="sec-settings">
+      <div class="prof-card" id="prof-card">
+        <div class="prof-av" id="prof-av">AH</div>
+        <div>
+          <div class="prof-nm" id="prof-nm">Ali Hassan</div>
+          <div class="prof-mt" id="prof-mt">25 yrs • 75 kg • Goal: Lose Weight</div>
+        </div>
+      </div>
+
+      <!-- BMI card -->
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-scale"></i><span id="cl-bmi">My BMI</span></div>
+        <div class="bmi-row">
+          <div class="bmi-n" id="bmi-num">23.4</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--tx)" id="bmi-cat">Normal Weight</div>
+            <div class="bmi-tag" id="bmi-tag">✅ Healthy</div>
+            <div style="font-size:12px;color:var(--mu);margin-top:5px" id="bmi-range">Healthy: 18.5 – 24.9</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggles -->
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-adjustments"></i><span id="cl-sett">Settings</span></div>
+
+        <div class="set-row">
+          <div class="set-ico"><i class="ti ti-moon"></i></div>
+          <div class="set-info">
+            <div class="set-lbl" id="sl-dm">Dark Mode</div>
+            <div class="set-sub" id="sl-dm-s">Switch to dark theme</div>
+          </div>
+          <div class="tog" id="tog-dark" onclick="toggleDark()"><div class="tog-th"></div></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-ico"><i class="ti ti-language"></i></div>
+          <div class="set-info">
+            <div class="set-lbl" id="sl-lng">Language</div>
+            <div class="set-sub">English / اردو</div>
+          </div>
+          <div class="tog" id="tog-lang" onclick="toggleLang()"><div class="tog-th"></div></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-ico"><i class="ti ti-dumbbell"></i></div>
+          <div class="set-info">
+            <div class="set-lbl" id="sl-wor">Workout Reminder</div>
+            <div class="set-sub" id="sl-wor-s">Daily at 7:00 AM</div>
+          </div>
+          <div class="tog on" id="tog-wo" onclick="togSet(this,'wo')"><div class="tog-th"></div></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-ico"><i class="ti ti-bowl"></i></div>
+          <div class="set-info">
+            <div class="set-lbl" id="sl-mlr">Meal Reminder</div>
+            <div class="set-sub" id="sl-mlr-s">3 times a day</div>
+          </div>
+          <div class="tog on" id="tog-meal" onclick="togSet(this,'meal')"><div class="tog-th"></div></div>
+        </div>
+
+        <div class="set-row">
+          <div class="set-ico"><i class="ti ti-droplet"></i></div>
+          <div class="set-info">
+            <div class="set-lbl" id="sl-wtr">Water Reminder</div>
+            <div class="set-sub" id="sl-wtr-s">Every 2 hours</div>
+          </div>
+          <div class="tog" id="tog-water" onclick="togSet(this,'water')"><div class="tog-th"></div></div>
+        </div>
+
+        <div class="set-row" style="border-bottom:none">
+          <div class="set-ico"><i class="ti ti-bell"></i></div>
+          <div class="set-info">
+            <div class="set-lbl" id="sl-notif">Push Notifications</div>
+            <div class="set-sub" id="sl-notif-s">Browser notifications</div>
+          </div>
+          <div class="tog" id="tog-notif" onclick="reqNotif(this)"><div class="tog-th"></div></div>
+        </div>
+      </div>
+
+      <!-- API Key -->
+      <div class="card">
+        <div class="ctitle"><i class="ti ti-key"></i><span id="cl-api">Anthropic API Key</span></div>
+        <div style="font-size:12px;color:var(--mu);margin-bottom:8px;line-height:1.5" id="cl-api-s">Enter your API key to enable AI Chat. Get one free at console.anthropic.com</div>
+        <div class="api-row">
+          <input class="api-inp" type="password" id="api-inp" placeholder="sk-ant-..." />
+          <button class="api-sv" onclick="saveApiKey()" id="cl-sv">Save</button>
+        </div>
+        <div style="font-size:11px;color:var(--p);margin-top:8px;font-weight:600" id="api-status"></div>
+      </div>
+
+      <button class="ai-cta" style="background:var(--sur);color:var(--p);border:2px solid var(--p)" onclick="resetOB()">
+        <i class="ti ti-edit"></i><span id="cl-ep">Edit Profile</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bnav">
+    <div class="nitem on" onclick="switchTab('home',this)"><i class="ti ti-home"></i><span id="nl-home">Home</span></div>
+    <div class="nitem" onclick="switchTab('workout',this)"><i class="ti ti-barbell"></i><span id="nl-wo">Workout</span></div>
+    <div class="nitem" onclick="switchTab('diet',this)"><i class="ti ti-salad"></i><span id="nl-diet">Diet</span></div>
+    <div class="nitem" onclick="switchTab('chat',this)"><i class="ti ti-message-circle-2"></i><span id="nl-chat">AI Chat</span></div>
+    <div class="nitem" onclick="switchTab('settings',this)"><i class="ti ti-settings"></i><span id="nl-set">Settings</span></div>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+//  STATE
+// ============================================================
+var user = JSON.parse(localStorage.getItem('fb_user')||'null');
+var water = parseInt(localStorage.getItem('fb_water')||'4');
+var isDark = localStorage.getItem('fb_dark')==='true';
+var isUrdu = localStorage.getItem('fb_urdu')==='true';
+var apiKey = localStorage.getItem('fb_key')||'';
+var selGoalVal = '';
+var chatHist = [];
+var woDone = JSON.parse(localStorage.getItem('fb_wo')||'[true,true,false,false,false]');
+var currentStep = 0;
+
+// ============================================================
+//  TRANSLATIONS
+// ============================================================
+var T = {
+  en:{
+    appName:'FitBuddy',greet:'Good Morning 👋',
+    home:'Home',wo:'Workout',diet:'Diet',chat:'AI Chat',set:'Settings',
+    hr:'Heart Rate',cal:'Calories',steps:'Steps Today',sleep:'Sleep',
+    water:'Water Intake',goals:'Daily Goal Progress',tip:'AI Tip of the Day',
+    gen:'Generate My AI Plan',two:'Today — Upper Body',wsched:'Weekly Schedule',
+    woai:'AI: Custom Workout',tcal:"Today's Calories",meals:'Meal Plan — Today',
+    mealai:'AI: Suggest a Meal',aichat:'FitBuddy AI Chat',sett:'Settings',
+    bmi:'My BMI',dm:'Dark Mode',dms:'Switch to dark theme',lang:'Language',
+    wor:'Workout Reminder',wors:'Daily at 7:00 AM',mlr:'Meal Reminder',mlrs:'3 times a day',
+    wtr:'Water Reminder',wtrs:'Every 2 hours',notif:'Push Notifications',notifs:'Browser notifications',
+    api:'Anthropic API Key',apis:'Enter your API key to enable AI Chat. Get one free at console.anthropic.com',
+    sv:'Save',ep:'Edit Profile',plsteps:'Steps',plcal:'Calories Burned',plwater:'Water',
+    tag:'Your AI-powered fitness companion',
+    s1t:"What's your name? 👋",s1s:'Lets personalise your experience',
+    s2t:'Tell us about yourself 📊',s2s:"We'll create your personalised plan",
+    s3t:"What's your goal? 🎯",s3s:'Select your fitness goal',
+    next:'Next →',back:'← Back',fin:'🚀 Start My Journey',
+    lose:'Lose Weight',gain:'Gain Muscle',fit:'Stay Fit',stam:'Improve Stamina',
+    bc:'Normal Weight',bh:'✅ Healthy',br:'Healthy: 18.5 – 24.9',
+    cups:'/ 8 cups today',
+  },
+  ur:{
+    appName:'فٹ بڈی',greet:'صبح بخیر 👋',
+    home:'ہوم',wo:'ورزش',diet:'غذا',chat:'اے آئی چیٹ',set:'سیٹنگز',
+    hr:'دل کی دھڑکن',cal:'کیلوریز',steps:'آج کے قدم',sleep:'نیند',
+    water:'پانی',goals:'روزانہ ہدف',tip:'اے آئی کا مشورہ',
+    gen:'میرا اے آئی پلان بنائیں',two:'آج — اپر باڈی',wsched:'ہفتہ وار شیڈول',
+    woai:'اے آئی: ورزش',tcal:'آج کی کیلوریز',meals:'کھانے کا پلان',
+    mealai:'اے آئی: کھانا تجویز کریں',aichat:'فٹ بڈی اے آئی چیٹ',sett:'سیٹنگز',
+    bmi:'میرا بی ایم آئی',dm:'ڈارک موڈ',dms:'ڈارک تھیم',lang:'زبان',
+    wor:'ورزش یاددہانی',wors:'روزانہ صبح 7 بجے',mlr:'کھانے کی یاددہانی',mlrs:'دن میں 3 بار',
+    wtr:'پانی کی یاددہانی',wtrs:'ہر 2 گھنٹے',notif:'اطلاعات',notifs:'براؤزر اطلاعات',
+    api:'اے پی آئی کی',apis:'اے آئی چیٹ کے لیے اپنی اے پی آئی کی درج کریں',
+    sv:'محفوظ کریں',ep:'پروفائل تبدیل کریں',plsteps:'قدم',plcal:'جلائی گئی کیلوریز',plwater:'پانی',
+    tag:'آپ کا اے آئی فٹنس ساتھی',
+    s1t:'آپ کا نام کیا ہے؟ 👋',s1s:'آپ کے تجربے کو ذاتی بنائیں',
+    s2t:'اپنے بارے میں بتائیں 📊',s2s:'ہم آپ کا پلان بنائیں گے',
+    s3t:'آپ کا ہدف کیا ہے؟ 🎯',s3s:'اپنا فٹنس ہدف منتخب کریں',
+    next:'آگے →',back:'← پیچھے',fin:'🚀 میرا سفر شروع کریں',
+    lose:'وزن کم کریں',gain:'مسلز بنائیں',fit:'فٹ رہیں',stam:'طاقت بڑھائیں',
+    bc:'نارمل وزن',bh:'✅ صحت مند',br:'صحت مند: 18.5 – 24.9',
+    cups:'/ 8 گلاس آج',
+  }
+};
+
+function tx(k){ return (isUrdu?T.ur:T.en)[k]||k; }
+
+// ============================================================
+//  STATIC DATA
+// ============================================================
+var workouts = [
+  {name:'Warm-up Walk',meta:'10 min · Low intensity',done:true},
+  {name:'Push-ups',meta:'3 sets × 12 reps',done:true},
+  {name:'Shoulder Press',meta:'3 sets × 10 reps · Dumbbells',done:false},
+  {name:'Plank Hold',meta:'3 sets × 30 sec',done:false},
+  {name:'Cool-down Stretch',meta:'5 min',done:false},
+];
+
+var meals = [
+  {ico:'🥣',bg:'#fef3c7',time:'7:00 AM',label:'Breakfast',name:'Oats with banana & nuts',cal:'380 kcal · 12g protein'},
+  {ico:'🥗',bg:'#dcfce7',time:'1:00 PM',label:'Lunch',name:'Chicken salad + brown rice',cal:'520 kcal · 38g protein'},
+  {ico:'🍎',bg:'#e0f2fe',time:'4:00 PM',label:'Snack',name:'Apple + 2 boiled eggs',cal:'200 kcal · 14g protein'},
+  {ico:'🍛',bg:'#f3e8ff',time:'7:30 PM',label:'Dinner',name:'Daal + roti + yogurt',cal:'350 kcal · 21g protein'},
+];
+
+var weekDays = ['M','T','W','T','F','S','S'];
+var weekFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var weekSched = ['Upper Body','Cardio + Core','Rest Day 😴','Lower Body','Full Body HIIT','Easy Walk','Rest Day'];
+var weekDone = [true,true,false,true,false,false,false];
+
+// ============================================================
+//  INIT
+// ============================================================
+function init(){
+  applyTheme();
+  applyLang();
+  if(apiKey) document.getElementById('api-inp').value=apiKey;
+  if(user){ showApp(); }
+  else { document.getElementById('onboarding').style.display='flex'; }
+}
+
+function showApp(){
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('app').style.display='block';
+  updateHeader();
+  updateProfile();
+  renderWater();
+  renderWorkout();
+  renderMeals();
+  renderWeekGrid();
+  updateBMI();
+}
+
+// ============================================================
+//  ONBOARDING
+// ============================================================
+function goStep(n){
+  if(n===1){
+    var nm=document.getElementById('ob-name').value.trim();
+    if(!nm){showToast('Please enter your name'); return;}
+  }
+  if(n===2){
+    var ag=document.getElementById('ob-age').value;
+    var wt=document.getElementById('ob-weight').value;
+    var ht=document.getElementById('ob-height').value;
+    if(!ag||!wt||!ht){showToast('Please fill all fields'); return;}
+  }
+  document.querySelector('.ob-step.active').classList.remove('active');
+  document.getElementById('obs'+n).classList.add('active');
+  document.querySelectorAll('.ob-dot').forEach(function(d,i){d.classList.toggle('active',i===n);});
+  currentStep=n;
+}
+
+function selGoal(btn,g){
+  document.querySelectorAll('.ob-goal').forEach(function(b){b.classList.remove('sel');});
+  btn.classList.add('sel');
+  selGoalVal=g;
+}
+
+function finishOB(){
+  if(!selGoalVal){showToast('Please select a goal'); return;}
+  var goalMap={lose:'Lose Weight',gain:'Gain Muscle',fit:'Stay Fit',stamina:'Improve Stamina'};
+  var wt=parseFloat(document.getElementById('ob-weight').value)||70;
+  var ht=parseFloat(document.getElementById('ob-height').value)||170;
+  var bmi=wt/((ht/100)*(ht/100));
+  user={
+    name:document.getElementById('ob-name').value.trim(),
+    age:parseInt(document.getElementById('ob-age').value)||25,
+    weight:wt, height:ht,
+    goal:goalMap[selGoalVal]||'Lose Weight',
+    bmi:Math.round(bmi*10)/10
+  };
+  localStorage.setItem('fb_user',JSON.stringify(user));
+  showApp();
+}
+
+function resetOB(){
+  user=null; localStorage.removeItem('fb_user');
+  document.getElementById('app').style.display='none';
+  document.getElementById('onboarding').style.display='flex';
+  document.querySelector('.ob-step.active').classList.remove('active');
+  document.getElementById('obs0').classList.add('active');
+  document.querySelectorAll('.ob-dot').forEach(function(d,i){d.classList.toggle('active',i===0);});
+  selGoalVal='';
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function switchTab(tab,el){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nitem').forEach(function(n){n.classList.remove('on');});
+  document.getElementById('sec-'+tab).classList.add('active');
+  el.classList.add('on');
+}
+
+function navChat(msg){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nitem').forEach(function(n){n.classList.remove('on');});
+  document.getElementById('sec-chat').classList.add('active');
+  document.querySelectorAll('.nitem')[3].classList.add('on');
+  if(msg){ document.getElementById('chat-inp').value=msg; setTimeout(sendChat,300); }
+}
+
+function goToChat(){ navChat(''); }
+
+// ============================================================
+//  HEADER & PROFILE
+// ============================================================
+function updateHeader(){
+  if(!user)return;
+  var h=new Date().getHours();
+  var greet=h<12?'Good Morning 👋':h<17?'Good Afternoon 👋':'Good Evening 👋';
+  if(isUrdu) greet=tx('greet');
+  document.getElementById('h-greet').textContent=greet;
+  document.getElementById('h-name').textContent=user.name;
+  var av=user.name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  document.getElementById('h-av').textContent=av;
+  document.getElementById('h-bmi').textContent='BMI '+user.bmi;
+}
+
+function updateProfile(){
+  if(!user)return;
+  var av=user.name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();
+  document.getElementById('prof-av').textContent=av;
+  document.getElementById('prof-nm').textContent=user.name;
+  document.getElementById('prof-mt').textContent=user.age+' yrs • '+user.weight+' kg • '+user.goal;
+}
+
+function updateBMI(){
+  if(!user)return;
+  var b=user.bmi;
+  document.getElementById('bmi-num').textContent=b;
+  var cat=b<18.5?'Underweight':b<25?'Normal Weight':b<30?'Overweight':'Obese';
+  var tag=b<18.5?'⚠️ Low':b<25?'✅ Healthy':b<30?'⚠️ High':'❌ Obese';
+  document.getElementById('bmi-cat').textContent=cat;
+  document.getElementById('bmi-tag').textContent=tag;
+}
+
+// ============================================================
+//  WATER TRACKER
+// ============================================================
+function changeWater(d){
+  water=Math.max(0,Math.min(8,water+d));
+  localStorage.setItem('fb_water',water);
+  renderWater();
+  updateWaterProgress();
+}
+
+function renderWater(){
+  document.getElementById('wcount').textContent=water;
+  var pct=Math.round(water/8*100);
+  document.getElementById('wbar').style.width=pct+'%';
+  updateWaterProgress();
+  var cups=document.getElementById('wcups');
+  cups.innerHTML='';
+  for(var i=0;i<8;i++){
+    var d=document.createElement('span');
+    d.className='wcup'+(i<water?' on':'');
+    d.textContent='🥤';
+    cups.appendChild(d);
+  }
+}
+
+function updateWaterProgress(){
+  var pct=Math.round(water/8*100);
+  if(document.getElementById('wpbar')) document.getElementById('wpbar').style.width=pct+'%';
+  if(document.getElementById('wptxt')) document.getElementById('wptxt').textContent=water+' / 8 '+( isUrdu?'گلاس':'cups');
+}
+
+// ============================================================
+//  WORKOUT
+// ============================================================
+function renderWorkout(){
+  var list=document.getElementById('wo-list');
+  list.innerHTML='';
+  workouts.forEach(function(w,i){
+    var d=document.createElement('div');
+    d.className='wo-item';
+    d.onclick=function(){toggleWo(i);};
+    var done=woDone[i];
+    var badge=done?'<span class="badge b-gn">'+tx('Done later...')+'Done</span>':i===2?'<span class="badge b-am">Pending</span>':'<span class="badge b-bl">Next</span>';
+    if(i>=4) badge='<span class="badge b-bl">Next</span>';
+    d.innerHTML='<div class="chk'+(done?' on':'')+'"><i class="ti ti-check"></i></div>'+
+      '<div class="wo-info"><div class="wonm">'+w.name+'</div><div class="womt">'+w.meta+'</div></div>'+
+      (done?'<span class="badge b-gn">Done ✓</span>':i<=1?'<span class="badge b-am">Pending</span>':'<span class="badge b-bl">Next</span>');
+    list.appendChild(d);
+  });
+}
+
+function toggleWo(i){
+  woDone[i]=!woDone[i];
+  localStorage.setItem('fb_wo',JSON.stringify(woDone));
+  renderWorkout();
+  if(woDone[i]) showToast('Exercise completed! 🎉');
+}
+
+function renderWeekGrid(){
+  var g=document.getElementById('wk-grid');
+  g.innerHTML='';
+  var today=new Date().getDay();
+  var todayIdx=today===0?6:today-1;
+  weekDays.forEach(function(d,i){
+    var cell=document.createElement('div');
+    cell.className='wk-cell'+(i===todayIdx?' today':'');
+    cell.innerHTML='<div class="wk-day">'+d+'</div><div class="wk-dot '+(weekDone[i]?'done':'rest')+'"></div>';
+    g.appendChild(cell);
+  });
+  // schedule labels
+  var lbl=document.getElementById('wk-labels');
+  if(lbl){
+    lbl.innerHTML='';
+    var items=['Upper Body','Cardio','Rest','Lower Body','HIIT','Walk','Rest'];
+    var grid=document.createElement('div');
+    grid.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;';
+    items.forEach(function(it,i){
+      var c=document.createElement('div');
+      c.style.cssText='text-align:center;font-size:9px;color:var(--mu);font-weight:700;padding:2px 0;';
+      c.textContent=it;
+      grid.appendChild(c);
+    });
+    lbl.appendChild(grid);
+  }
+}
+
+// ============================================================
+//  MEALS
+// ============================================================
+function renderMeals(){
+  var list=document.getElementById('meal-list');
+  list.innerHTML='';
+  meals.forEach(function(m){
+    var d=document.createElement('div');
+    d.className='meal-item';
+    d.innerHTML='<div class="mico" style="background:'+m.bg+'">'+m.ico+'</div>'+
+      '<div><div class="mtime">'+m.time+' — '+m.label+'</div>'+
+      '<div class="mnm">'+m.name+'</div><div class="mcal">'+m.cal+'</div></div>';
+    list.appendChild(d);
+  });
+}
+
+// ============================================================
+//  AI CHAT
+// ============================================================
+function chipSend(msg){
+  document.getElementById('chat-inp').value=msg;
+  sendChat();
+}
+
+async function sendChat(){
+  var inp=document.getElementById('chat-inp');
+  var msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+
+  addBubble(msg,'u');
+  chatHist.push({role:'user',content:msg});
+
+  var typing=addTyping();
+
+  try{
+    var key=localStorage.getItem('fb_key')||'';
+    if(!key){
+      removeEl(typing);
+      addBubble("⚠️ Please add your Anthropic API key in Settings to use AI Chat. Go to Settings → Anthropic API Key.",'b');
+      return;
+    }
+
+    var sysPrompt='You are FitBuddy, a friendly and expert AI fitness coach. '+(user?'The user\'s profile: Name: '+user.name+', Age: '+user.age+', Weight: '+user.weight+'kg, Height: '+user.height+'cm, Goal: '+user.goal+', BMI: '+user.bmi+'.':'')+'Give personalised, practical fitness and nutrition advice. Be encouraging, specific, and concise. Use emojis naturally. Focus on Pakistani context when relevant (local foods, climate, lifestyle).';
+
+    var res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:600,
+        system:sysPrompt,
+        messages:chatHist
+      })
+    });
+
+    var data=await res.json();
+    removeEl(typing);
+
+    if(data.content&&data.content[0]){
+      var reply=data.content[0].text;
+      chatHist.push({role:'assistant',content:reply});
+      addBubble(reply,'b');
+    } else if(data.error){
+      addBubble('⚠️ Error: '+(data.error.message||'Unknown error. Check your API key.'),'b');
+    }
+  } catch(e){
+    removeEl(typing);
+    addBubble('⚠️ Connection error. Please check your internet and API key.','b');
+  }
+}
+
+function addBubble(txt,role){
+  var wrap=document.getElementById('chat-wrap');
+  var d=document.createElement('div');
+  d.className='bubble '+role;
+  d.textContent=txt;
+  wrap.appendChild(d);
+  wrap.scrollTop=wrap.scrollHeight;
+  return d;
+}
+
+function addTyping(){
+  var wrap=document.getElementById('chat-wrap');
+  var d=document.createElement('div');
+  d.className='typing-ind';
+  d.id='typing';
+  d.innerHTML='<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  wrap.appendChild(d);
+  wrap.scrollTop=wrap.scrollHeight;
+  return d;
+}
+
+function removeEl(el){ if(el&&el.parentNode) el.parentNode.removeChild(el); }
+
+// ============================================================
+//  DARK MODE
+// ============================================================
+function toggleDark(){
+  isDark=!isDark;
+  localStorage.setItem('fb_dark',isDark);
+  applyTheme();
+}
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  var ico=document.getElementById('dark-ico');
+  if(ico) ico.className=isDark?'ti ti-sun':'ti ti-moon';
+  var tog=document.getElementById('tog-dark');
+  if(tog) tog.className='tog'+(isDark?' on':'');
+}
+
+// ============================================================
+//  LANGUAGE
+// ============================================================
+function toggleLang(){
+  isUrdu=!isUrdu;
+  localStorage.setItem('fb_urdu',isUrdu);
+  applyLang();
+}
+
+function applyLang(){
+  document.documentElement.setAttribute('dir',isUrdu?'rtl':'ltr');
+  document.documentElement.setAttribute('lang',isUrdu?'ur':'en');
+
+  var tog=document.getElementById('tog-lang');
+  if(tog) tog.className='tog'+(isUrdu?' on':'');
+
+  var urClass=isUrdu?'ur':'';
+
+  // Helper to set text
+  function s(id,key){ var el=document.getElementById(id); if(el){el.textContent=tx(key); el.className=urClass;} }
+
+  // Nav
+  s('nl-home','home'); s('nl-wo','wo'); s('nl-diet','diet'); s('nl-chat','chat'); s('nl-set','set');
+
+  // Header
+  if(isUrdu) document.getElementById('h-greet').textContent=tx('greet');
+
+  // Home
+  s('sl-hr','hr'); s('sl-cal','cal'); s('sl-steps','steps'); s('sl-sleep','sleep');
+  s('cl-water','water'); s('cl-goals','goals'); s('cl-tip','tip'); s('cl-gen','gen');
+  s('pl-steps','plsteps'); s('pl-cal','plcal'); s('pl-water','plwater');
+  s('wunit','cups');
+
+  // Workout
+  s('cl-two','two'); s('cl-wsched','wsched'); s('cl-wo-ai','woai');
+
+  // Diet
+  s('cl-tcal','tcal'); s('cl-meals','meals'); s('cl-meal-ai','mealai');
+
+  // Chat
+  s('cl-aichat','aichat');
+  var cinp=document.getElementById('chat-inp');
+  if(cinp) cinp.placeholder=isUrdu?'فٹ بڈی سے پوچھیں...':'Ask FitBuddy anything...';
+
+  // Settings
+  s('cl-sett','sett'); s('cl-bmi','bmi');
+  s('sl-dm','dm'); s('sl-dm-s','dms'); s('sl-lng','lang');
+  s('sl-wor','wor'); s('sl-wor-s','wors');
+  s('sl-mlr','mlr'); s('sl-mlr-s','mlrs');
+  s('sl-wtr','wtr'); s('sl-wtr-s','wtrs');
+  s('sl-notif','notif'); s('sl-notif-s','notifs');
+  s('cl-api','api'); s('cl-api-s','apis'); s('cl-sv','sv'); s('cl-ep','ep');
+
+  // BMI
+  s('bmi-cat','bc'); s('bmi-tag','bh'); s('bmi-range','br');
+
+  // Onboarding
+  s('ob-tag','tag');
+  s('obs0-t','s1t'); s('obs0-s','s1s');
+  s('obs1-t','s2t'); s('obs1-s','s2s');
+  s('obs2-t','s3t'); s('obs2-s','s3s');
+  s('obs0-next','next');
+  s('obs1-back','back'); s('obs1-next','next');
+  s('obs2-back','back'); s('obs2-fin','fin');
+  s('g-lose-t','lose'); s('g-gain-t','gain'); s('g-fit-t','fit'); s('g-stam-t','stam');
+
+  updateWaterProgress();
+}
+
+// ============================================================
+//  SETTINGS TOGGLES
+// ============================================================
+function togSet(el,key){
+  el.classList.toggle('on');
+  var on=el.classList.contains('on');
+  localStorage.setItem('fb_tog_'+key,on);
+  showToast(on?'Reminder enabled 🔔':'Reminder disabled');
+}
+
+function reqNotif(el){
+  if(!('Notification'in window)){showToast('Notifications not supported');return;}
+  Notification.requestPermission(function(p){
+    if(p==='granted'){
+      el.classList.add('on');
+      showToast('Notifications enabled 🔔');
+      new Notification('FitBuddy',{body:'Notifications are now active! Stay on track 💪',icon:'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💪</text></svg>'});
+    } else {
+      showToast('Please allow notifications in browser settings');
+    }
+  });
+}
+
+// ============================================================
+//  API KEY
+// ============================================================
+function saveApiKey(){
+  var val=document.getElementById('api-inp').value.trim();
+  if(!val){showToast('Please enter an API key');return;}
+  localStorage.setItem('fb_key',val);
+  apiKey=val;
+  document.getElementById('api-status').textContent='✅ API key saved! AI Chat is ready.';
+  showToast('API key saved! ✅');
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+
+// ============================================================
+//  START
+// ============================================================
+init();
+</script>
+</body>
+</html>
